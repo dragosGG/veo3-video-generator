@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(mkdir:*)",
+      "Bash(pip install:*)",
+      "Bash(python3 -m pip install:*)",
+      "Bash(python3:*)",
+      "Bash(/usr/bin/python3:*)",
+      "Bash(lsof:*)",
+      "Bash(kill:*)",
+      "Bash(curl:*)",
+      "Bash(gcloud config get-value:*)",
+      "WebFetch(domain:ai.google.dev)",
+      "Bash(gcloud services list:*)",
+      "Bash(pip3 install:*)",
+      "Bash(cat:*)",
+      "Bash(unset:*)",
+      "Bash(railway login:*)",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
+    ],
+    "deny": [],
+    "ask": [],
+    "additionalDirectories": [
+      "/usr/bin"
+    ]
+  }
+}

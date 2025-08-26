@@ -1,0 +1,9 @@
+.env
+*.pyc
+__pycache__/
+generated_videos/
+generated_sequences/
+venv/
+.DS_Store
+*.mp4
+sequence_details.json

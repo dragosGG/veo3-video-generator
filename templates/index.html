@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veo 3 Video Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .mode-selector {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+        
+        .mode-card {
+            flex: 1;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .mode-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .mode-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea10 0%, #764ba210 100%);
+        }
+        
+        .mode-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .mode-card .duration {
+            font-size: 2em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .mode-card .description {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        
+        .mode-card .cost {
+            color: #28a745;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        button.secondary {
+            background: #6c757d;
+        }
+        
+        .status {
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .status.show {
+            display: block;
+        }
+        
+        .status.info {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            color: #1976d2;
+        }
+        
+        .status.success {
+            background: #e8f5e9;
+            border: 1px solid #4caf50;
+            color: #2e7d32;
+        }
+        
+        .status.error {
+            background: #ffebee;
+            border: 1px solid #f44336;
+            color: #c62828;
+        }
+        
+        .video-preview {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        video {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .videos-list {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .videos-list h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .video-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .video-item a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .video-item a:hover {
+            text-decoration: underline;
+        }
+        
+        .examples {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .examples h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .example-item {
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .example-item:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .sequence-progress {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .sequence-progress.show {
+            display: block;
+        }
+        
+        .segment-status {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            background: white;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .segment-status.completed {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+        
+        .segment-status.processing {
+            border-color: #ff9800;
+            background: #fff3e0;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .expanded-prompts {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f0f4ff;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .expanded-prompts.show {
+            display: block;
+        }
+        
+        .prompt-segment {
+            padding: 10px;
+            margin: 10px 0;
+            background: white;
+            border-left: 3px solid #667eea;
+            border-radius: 5px;
+        }
+        
+        .prompt-segment h4 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .prompt-segment p {
+            color: #555;
+            font-size: 0.9em;
+            margin: 5px 0;
+        }
+        
+        .video-download-link {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+        
+        .video-download-link:hover {
+            background: #764ba2;
+        }
+        
+        .segment-status a {
+            color: #667eea;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Veo 3 Video Generator</h1>
+        <p class="subtitle">Create AI-generated videos from text prompts</p>
+        
+        <!-- Mode Selection -->
+        <div class="mode-selector">
+            <div class="mode-card active" id="single-mode">
+                <h3>Single Video</h3>
+                <div class="duration">8s</div>
+                <div class="description">Quick single video generation</div>
+                <div class="cost">Uses 1 of 10 daily videos</div>
+            </div>
+            <div class="mode-card" id="sequence-mode">
+                <h3>Video Sequence</h3>
+                <div class="duration">40s</div>
+                <div class="description">5 connected scenes with AI story expansion</div>
+                <div class="cost">Uses 5 of 10 daily videos</div>
+            </div>
+        </div>
+        
+        <div class="input-group">
+            <label for="prompt">Enter your video prompt:</label>
+            <textarea id="prompt" placeholder="e.g., A golden retriever playing in a sunny park..."></textarea>
+        </div>
+        
+        <div class="button-group">
+            <button id="generateBtn" onclick="generateVideo()">Generate Video</button>
+            <button id="expandBtn" class="secondary" onclick="expandPrompt()" style="display:none;">Preview Expanded Prompts</button>
+        </div>
+        
+        <div id="status" class="status"></div>
+        
+        <!-- Expanded prompts preview -->
+        <div id="expanded-prompts" class="expanded-prompts"></div>
+        
+        <!-- Sequence progress -->
+        <div id="sequence-progress" class="sequence-progress"></div>
+        
+        <div id="videoPreview" class="video-preview"></div>
+        
+        <!-- Example prompts -->
+        <div class="examples">
+            <h3>Example Prompts:</h3>
+            <div class="example-item" onclick="setPrompt('A cat exploring a mysterious garden with hidden treasures')">
+                🐱 A cat exploring a mysterious garden
+            </div>
+            <div class="example-item" onclick="setPrompt('A futuristic city at night with flying cars and neon lights')">
+                🌃 A futuristic city at night
+            </div>
+            <div class="example-item" onclick="setPrompt('A chef preparing an elaborate gourmet meal in a professional kitchen')">
+                👨‍🍳 A chef preparing a gourmet meal
+            </div>
+            <div class="example-item" onclick="setPrompt('Children playing in a sunny park with colorful balloons')">
+                🎈 Children playing in a park
+            </div>
+            <div class="example-item" onclick="setPrompt('A spaceship exploring an alien planet with strange landscapes')">
+                🚀 A spaceship exploring an alien planet
+            </div>
+        </div>
+        
+        <div class="videos-list">
+            <h2>Generated Videos</h2>
+            <div id="videosList"></div>
+        </div>
+    </div>
+    
+    <script>
+        let currentMode = 'single';
+        
+        // Mode selection
+        document.getElementById('single-mode').addEventListener('click', function() {
+            currentMode = 'single';
+            document.getElementById('single-mode').classList.add('active');
+            document.getElementById('sequence-mode').classList.remove('active');
+            document.getElementById('expandBtn').style.display = 'none';
+            document.getElementById('generateBtn').textContent = 'Generate Video (8s)';
+        });
+        
+        document.getElementById('sequence-mode').addEventListener('click', function() {
+            currentMode = 'sequence';
+            document.getElementById('sequence-mode').classList.add('active');
+            document.getElementById('single-mode').classList.remove('active');
+            document.getElementById('expandBtn').style.display = 'block';
+            document.getElementById('generateBtn').textContent = 'Generate Sequence (40s)';
+        });
+        
+        function setPrompt(text) {
+            document.getElementById('prompt').value = text;
+        }
+        
+        async function expandPrompt() {
+            const prompt = document.getElementById('prompt').value.trim();
+            if (!prompt) {
+                showStatus('Please enter a prompt first', 'error');
+                return;
+            }
+            
+            showStatus('Expanding prompt with AI...', 'info');
+            document.getElementById('expandBtn').disabled = true;
+            
+            try {
+                const response = await fetch('/expand-prompt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayExpandedPrompts(data.expanded_prompts);
+                    showStatus('Prompt expanded successfully!', 'success');
+                } else {
+                    showStatus('Error: ' + (data.error || 'Failed to expand prompt'), 'error');
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+            } finally {
+                document.getElementById('expandBtn').disabled = false;
+            }
+        }
+        
+        function displayExpandedPrompts(prompts) {
+            const container = document.getElementById('expanded-prompts');
+            container.innerHTML = '<h3>📝 Expanded Sequence (5 segments):</h3>';
+            
+            prompts.forEach(segment => {
+                const div = document.createElement('div');
+                div.className = 'prompt-segment';
+                div.innerHTML = `
+                    <h4>Segment ${segment.segment}</h4>
+                    <p><strong>Prompt:</strong> ${segment.prompt}</p>
+                    ${segment.transition_note ? `<p><em>Transition: ${segment.transition_note}</em></p>` : ''}
+                `;
+                container.appendChild(div);
+            });
+            
+            container.classList.add('show');
+        }
+        
+        async function generateVideo() {
+            const prompt = document.getElementById('prompt').value.trim();
+            if (!prompt) {
+                showStatus('Please enter a prompt', 'error');
+                return;
+            }
+            
+            const generateBtn = document.getElementById('generateBtn');
+            generateBtn.disabled = true;
+            
+            if (currentMode === 'sequence') {
+                // Generate sequence (40s)
+                showStatus('Starting sequence generation (this will take ~5 minutes)...', 'info');
+                initSequenceProgress();
+                
+                try {
+                    const response = await fetch('/generate-sequence', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prompt })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.status === 'completed') {
+                        showStatus(`Sequence generated! ${data.videos.length} videos created (${data.total_duration}s total)`, 'success');
+                        updateSequenceProgress(data);
+                        loadVideos();
+                    } else {
+                        showStatus('Error: ' + (data.error || 'Failed to generate sequence'), 'error');
+                    }
+                } catch (error) {
+                    showStatus('Error: ' + error.message, 'error');
+                } finally {
+                    generateBtn.disabled = false;
+                }
+            } else {
+                // Generate single video (8s)
+                showStatus('Generating video (this may take 30-60 seconds)...', 'info');
+                
+                try {
+                    const response = await fetch('/generate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prompt, use_fast: false })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showStatus('Video generated successfully!', 'success');
+                        displayVideo(data.video_path, data.filename);
+                        loadVideos();
+                    } else {
+                        showStatus('Error: ' + (data.error || 'Failed to generate video'), 'error');
+                    }
+                } catch (error) {
+                    showStatus('Error: ' + error.message, 'error');
+                } finally {
+                    generateBtn.disabled = false;
+                }
+            }
+        }
+        
+        function initSequenceProgress() {
+            const progress = document.getElementById('sequence-progress');
+            progress.innerHTML = '<h3>Generating Sequence...</h3>';
+            for (let i = 1; i <= 5; i++) {
+                const div = document.createElement('div');
+                div.className = 'segment-status';
+                div.id = `segment-${i}`;
+                div.textContent = `Segment ${i}: Pending...`;
+                progress.appendChild(div);
+            }
+            progress.classList.add('show');
+        }
+        
+        function updateSequenceProgress(data) {
+            const progress = document.getElementById('sequence-progress');
+            
+            // Update segment statuses
+            data.videos.forEach(video => {
+                const segmentDiv = document.getElementById(`segment-${video.segment}`);
+                if (segmentDiv) {
+                    if (video.status === 'completed') {
+                        segmentDiv.className = 'segment-status completed';
+                        segmentDiv.innerHTML = `Segment ${video.segment}: ✓ Completed - <a href="/download-sequence/${data.sequence_name}/${video.filename}" download>Download</a>`;
+                    } else {
+                        segmentDiv.className = 'segment-status error';
+                        segmentDiv.textContent = `Segment ${video.segment}: ✗ Failed`;
+                    }
+                }
+            });
+            
+            // Add download all button if all videos are complete
+            const completedVideos = data.videos.filter(v => v.status === 'completed');
+            if (completedVideos.length === 5) {
+                const downloadAllDiv = document.createElement('div');
+                downloadAllDiv.style.marginTop = '20px';
+                downloadAllDiv.innerHTML = `
+                    <h4>All videos generated successfully!</h4>
+                    <div style="margin-top: 10px;">
+                        ${completedVideos.map(v => `
+                            <div style="margin: 5px 0;">
+                                <video controls style="width: 100%; max-width: 300px;">
+                                    <source src="/download-sequence/${data.sequence_name}/${v.filename}" type="video/mp4">
+                                </video>
+                                <br>
+                                <a href="/download-sequence/${data.sequence_name}/${v.filename}" download class="video-download-link">
+                                    Download Segment ${v.segment}
+                                </a>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                progress.appendChild(downloadAllDiv);
+            }
+        }
+        
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status show ${type}`;
+        }
+        
+        function displayVideo(path, filename) {
+            const preview = document.getElementById('videoPreview');
+            preview.innerHTML = `
+                <h3>Generated Video:</h3>
+                <video controls autoplay>
+                    <source src="/download/${filename}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <p><a href="/download/${filename}" download>Download Video</a></p>
+            `;
+        }
+        
+        async function loadVideos() {
+            try {
+                const response = await fetch('/videos');
+                const data = await response.json();
+                
+                const listDiv = document.getElementById('videosList');
+                if (data.videos && data.videos.length > 0) {
+                    listDiv.innerHTML = data.videos.map(video => `
+                        <div class="video-item">
+                            <span>${video}</span>
+                            <a href="/download/${video}" download>Download</a>
+                        </div>
+                    `).join('');
+                } else {
+                    listDiv.innerHTML = '<p>No videos generated yet</p>';
+                }
+            } catch (error) {
+                console.error('Error loading videos:', error);
+            }
+        }
+        
+        // Load videos on page load
+        loadVideos();
+    </script>
+</body>
+</html>
